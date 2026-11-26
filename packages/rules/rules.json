@@ -1,0 +1,44 @@
+{
+  "version": "2026.11.1",
+  "thresholds": {
+    "candidateMin": 40,
+    "confidenceCap": 97,
+    "confidenceFloor": 30,
+    "dyeSaturation": 0.35,
+    "sidEraYear": 1994,
+    "matrixPartialMinLen": 10,
+    "matrixPartialMaxShared": 20
+  },
+  "candidateWeights": {
+    "matrixExact": 95,
+    "matrixPartial": 62,
+    "ean": 70,
+    "catno": 72,
+    "sid": 16
+  },
+  "rules": [
+    {"id": "M-01", "condition": "matrix_exact", "impact": "positive", "weight": 95, "evidence": "Матрица совпала с эталоном: {matrix}"},
+    {"id": "M-02", "condition": "matrix_partial", "impact": "weak_positive", "weight": 62, "evidence": "Матрица частично совпадает с эталоном"},
+    {"id": "M-03", "condition": "matrix_absent", "impact": "negative", "weight": -40, "evidence": "Матрица отсутствует или затёрта"},
+    {"id": "M-04", "condition": "matrix_printed", "impact": "negative", "weight": -35, "evidence": "Маркировка нанесена печатью, не гравировкой"},
+    {"id": "B-01", "condition": "ean_match_matrix_mismatch", "impact": "clone_signal", "weight": -60, "hard": true, "evidence": "Штрихкод совпал, матрица нет: клонированная полиграфия"},
+    {"id": "B-02", "condition": "ean_in_clone_list", "impact": "warning", "weight": -20, "evidence": "По этому штрихкоду известны клоны"},
+    {"id": "B-03", "condition": "ean_checksum_invalid", "impact": "invalid", "weight": 0, "evidence": "Штрихкод повреждён или введён с ошибкой"},
+    {"id": "S-01", "condition": "mould_blacklisted", "impact": "clone", "weight": -80, "hard": true, "evidence": "Mould-код из чёрного списка: {plant}"},
+    {"id": "S-02", "condition": "sid_plant_market_mismatch", "impact": "clone", "weight": -55, "evidence": "Обложка {market}, прессовал завод {plantCountry}"},
+    {"id": "S-03", "condition": "sid_present_before_era", "impact": "conflict", "weight": -25, "evidence": "Издание {year}, а SID появились в 1994"},
+    {"id": "S-04", "condition": "sid_missing_after_era", "impact": "warning", "weight": -15, "evidence": "Для издания после 1994 SID обязательны, доснимите хаб"},
+    {"id": "S-05", "condition": "mastering_mould_incompatible", "impact": "warning", "weight": -20, "evidence": "Mastering и mould относятся к разным заводам"},
+    {"id": "D-01", "condition": "dye_saturation_high", "impact": "cdr", "weight": -70, "hard": true, "evidence": "Рабочая поверхность с красителем: похоже на CD-R"},
+    {"id": "D-02", "condition": "bronze_or_rot", "impact": "value_killer", "weight": -30, "evidence": "Бронза или деградация отражающего слоя"},
+    {"id": "L-01", "condition": "license_multi_label", "impact": "clone", "weight": -50, "evidence": "Один номер лицензии на разных лейблах"},
+    {"id": "L-02", "condition": "license_confirmed", "impact": "license", "weight": 30, "evidence": "Легальное лицензионное издание"},
+    {"id": "E-01", "condition": "year_outside_plant_period", "impact": "conflict", "weight": -30, "evidence": "Завод не работал в заявленном году"}
+  ],
+  "exceptions": [
+    {"id": "X-01", "condition": "year_before_era_no_sid", "target": "S-04", "action": "suppress"},
+    {"id": "X-02", "condition": "legal_promo_cdr", "target": "D-01", "action": "suppress"},
+    {"id": "X-03", "condition": "audiophile_gold", "target": "D-01", "action": "suppress"},
+    {"id": "X-04", "condition": "plant_owner_changed", "target": "S-05", "action": "downgrade", "weightFactor": 0.5}
+  ]
+}
